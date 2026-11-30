@@ -456,7 +456,7 @@ async function run() {
   const ds = $('#c-dataset').value, cap = $('#c-cap').value, n = $('#c-n').value, seed = $('#c-seed').value;
   try {
     const r = await fetch(`/api/run?dataset=${ds}&capacity=${cap}&n=${n}&seed=${seed}`);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!r.ok) { let t = ''; try { t = (await r.text()).slice(0, 700); } catch (_) {} throw new Error('HTTP ' + r.status + (t ? '\n' + t : '')); }
     D = await r.json();
   } catch (e) { alert('Could not run the pipeline: ' + e); btn.disabled = false; btn.textContent = '▶ RUN PIPELINE'; document.body.classList.remove('loading'); return; }
   stopAll(); STOPPERS.length = 0;
