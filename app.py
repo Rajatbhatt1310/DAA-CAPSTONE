@@ -15,7 +15,7 @@ from src.pipeline import get_dataset, run_pipeline
 from src.verify import run_checks
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-WEB = os.path.join(ROOT, "web")
+WEB = os.path.join(ROOT, "public")
 
 
 def _int(q, key, default, lo, hi):

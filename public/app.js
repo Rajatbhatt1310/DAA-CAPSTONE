@@ -402,7 +402,7 @@ function renderP5() {
     <li><b>Route.</b> ${D.stops.length} stops. Nearest-neighbour gives ${f1(R.nn.total)} km${R.optimal ? `; the exact optimum is ${f1(R.optimal.total)} km, so NN is ${f1((D.tsp.approx_ratio - 1) * 100)}% longer` : ''}. A 2-opt pass reaches ${f1(R.two_opt.total)} km.</li>
     <li><b>Complexity.</b> Sorting O(n log n), DP O(nW), Dijkstra O((V+E) log V) per stop, NN O(k²). The DP table and the distance matrix dominate the runtime on large inputs (Phase 4).</li></ul>`;
   $('#p5-check').innerHTML = [
-    ['Source code', 'app.py, src/*.py, web/*'], ['Documentation', 'README.md, docs/CAPSTONE_REPORT.md'],
+    ['Source code', 'app.py, src/*.py, public/*, api/*'], ['Documentation', 'README.md, docs/CAPSTONE_REPORT.md'],
     ['Sample datasets', 'data/sample_parcels.csv, sample_edges.csv, sample_nodes.csv'], ['Test cases', 'tests/test_algorithms.py + live checks in Phase 4'],
     ['Runtime charts', 'Phase 4 charts, or python -m src.benchmark_chart → docs/runtime_chart.png']
   ].map(x => `<li><div><b>${x[0]}</b> <span>${x[1]}</span></div></li>`).join('') +

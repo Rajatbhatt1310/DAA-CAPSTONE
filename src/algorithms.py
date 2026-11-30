@@ -1,3 +1,9 @@
+"""Core algorithms for the courier planner (from the previous lab assignments).
+
+Phase 2 : merge sort (+ bubble sort for comparison), 0/1 knapsack DP
+Phase 3 : Dijkstra (heap + naive), nearest-neighbour TSP (+ 2-opt, brute force)
+All functions optionally record 'frames' so the website can replay every step.
+"""
 import heapq
 import itertools
 import math
@@ -5,7 +11,9 @@ import math
 INF = math.inf
 
 
-#sorting yhaaa hai !!!!!!!!!!!!!!!!!!!
+# --------------------------------------------------------------------------
+# Sorting
+# --------------------------------------------------------------------------
 def merge_sort(items, key=lambda x: x, frames=None, label=lambda x: x):
     """Stable top-down merge sort, O(n log n). Returns (sorted_list, comparisons)."""
     arr = list(items)
@@ -49,7 +57,7 @@ def merge_sort(items, key=lambda x: x, frames=None, label=lambda x: x):
 
 
 def bubble_sort(items, key=lambda x: x):
-    
+    """O(n^2) baseline used only to justify the choice of merge sort."""
     arr = list(items)
     cmp = 0
     n = len(arr)
@@ -65,7 +73,9 @@ def bubble_sort(items, key=lambda x: x):
     return arr, cmp
 
 
-# YE RAHAAA O/1 KNAPSACK
+# --------------------------------------------------------------------------
+# 0/1 Knapsack (dynamic programming)
+# --------------------------------------------------------------------------
 def knapsack_2d(weights, values, W):
     """Full DP table, O(nW) time and space. Returns (dp, chosen_indices, backtrack_path)."""
     n = len(weights)
@@ -180,6 +190,7 @@ def tour_length(route, D):
 
 
 def nearest_neighbor(depot, stops, D, frames=None):
+    """Greedy NN heuristic, O(k^2). Route starts and ends at the depot."""
     route = [depot]
     left = set(stops)
     cur = depot

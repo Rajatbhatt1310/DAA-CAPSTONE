@@ -36,7 +36,8 @@ src/pipeline.py        the integrated pipeline (records every step for the websi
 src/benchmark.py       Phase 4 benchmarks      src/verify.py  correctness checks
 data/                  sample_parcels.csv, sample_edges.csv, sample_nodes.csv
 tests/                 unit tests              docs/  report, screenshots, runtime chart
-web/                   index.html, style.css, app.js
+public/                index.html, style.css, app.js (static site)
+api/                   Vercel serverless functions (run, benchmark, verify)
 ```
 
 ## Data formats
@@ -44,3 +45,12 @@ web/                   index.html, style.css, app.js
 - `sample_parcels.csv`: `id,dest,weight_kg,value,priority,deadline_h`
 - `sample_nodes.csv`: `id,name,x,y` (x, y only used to draw the map)
 - `sample_edges.csv`: `u,v,distance_km` (undirected roads)
+
+## Deploy on Vercel
+
+The site is split for Vercel: static files in `public/`, Python serverless functions in `api/`
+(`/api/run`, `/api/benchmark`, `/api/verify`), config in `vercel.json`. `python app.py` is only for running locally.
+
+1. Push the whole folder to GitHub (repo root = this folder, with `api/`, `public/`, `src/`, `data/`, `vercel.json`).
+2. Vercel -> Add New Project -> import the repo. Framework preset: **Other**. Leave build and output settings empty.
+3. Deploy. If you used the CLI: `vercel --prod` from this folder.
