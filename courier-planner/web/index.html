@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourierIQ · Intelligent Courier Planner</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="bg-grid"></div><div class="glow g1"></div><div class="glow g2"></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 40 40" width="38" height="38"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M20 3 36 12v16L20 37 4 28V12z" fill="none" stroke="url(#lg)" stroke-width="2.4"/><path d="M12 24l6-6 4 4 7-8" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="24" r="2.4" fill="#fbbf24"/><circle cx="29" cy="14" r="2.4" fill="#22d3ee"/></svg></div>
+    <div>
+      <h1>COURIER<span>IQ</span></h1>
+      <p>DAA CAPSTONE · SORT → DP → GRAPH → APPROXIMATION</p>
+    </div>
+  </div>
+  <form id="ctl" class="controls" autocomplete="off">
+    <label>dataset
+      <select id="c-dataset"><option value="sample">sample (12 parcels)</option><option value="random">random</option></select>
+    </label>
+    <label class="rnd">parcels<input id="c-n" type="number" min="4" max="30" value="14"></label>
+    <label class="rnd">seed<input id="c-seed" type="number" min="0" max="99999" value="7"></label>
+    <label>van capacity (kg)<input id="c-cap" type="number" min="5" max="150" value="40"></label>
+    <button class="btn primary" id="c-run" type="submit">▶ RUN PIPELINE</button>
+  </form>
+  <div class="idbar">
+    <span class="who"><i>👤</i><b>Rajat Bhatt</b></span>
+    <span><em>Roll No</em> 2501010143</span>
+    <span><em>Program</em> B.Tech CSE · Sec C</span>
+    <span><em>Course</em> Design &amp; Analysis of Algorithms</span>
+    <span><em>Instructor</em> Dr Shweta Agarwal</span>
+    <span><em>Coordinator</em> Dr Shweta Agarwal</span>
+  </div>
+</header>
+
+<div class="term"><span class="p">$</span> <span id="term-cmd">courier plan</span><span class="cursor">▍</span></div>
+
+<nav id="rail" class="rail" aria-label="Capstone phases"></nav>
+
+<main id="stage">
+
+<!-- ================= PHASE 1 ================= -->
+<section class="phase" id="ph1">
+  <div class="ph-head"><span class="kick">PHASE 01 · 20 MARKS</span><h2>Courier Problem Design &amp; Planning</h2>
+    <p>A van leaves the depot with a limited weight capacity. Which parcels go on this trip, in what order do we handle them, and what is the shortest tour to deliver them? Four classic algorithms answer that, one after another.</p></div>
+
+  <div class="grid4">
+    <div class="card"><h3><i class="dot c"></i>Parcel</h3><ul class="kv"><li><code>id</code> unique label</li><li><code>dest</code> delivery node</li><li><code>weight</code> kg (knapsack weight)</li><li><code>value</code> ₹ (knapsack value)</li><li><code>priority</code> 1 low … 5 critical</li><li><code>deadline</code> hours</li></ul></div>
+    <div class="card"><h3><i class="dot v"></i>Delivery points</h3><p>Every destination is a node of the city graph. One node is the <b class="c-amber">DEPOT</b> where the van starts and finishes. Several parcels may share a stop.</p></div>
+    <div class="card"><h3><i class="dot a"></i>Graph format</h3><p>Weighted, undirected road network stored as an <b>adjacency list</b>. Loaded from <code>sample_nodes.csv</code> (id, name, x, y) and <code>sample_edges.csv</code> (u, v, distance_km).</p></div>
+    <div class="card"><h3><i class="dot r"></i>Constraint</h3><p>The van carries at most <b id="p1-cap">40</b> kg. A parcel is taken whole or left behind, which is exactly the <b>0/1 knapsack</b> condition.</p></div>
+  </div>
+
+  <h3 class="sec">System design · how the four techniques work together</h3>
+  <div class="flow" id="p1-flow"></div>
+
+  <div class="two">
+    <div class="card"><h3 class="sec in">Input · parcels.csv <small id="p1-count"></small></h3><div class="tablewrap"><table id="p1-table" class="tbl"></table></div></div>
+    <div class="card"><h3 class="sec in">City road graph <small>edge labels = km</small></h3><svg id="p1-graph" class="gsvg"></svg>
+      <div class="legend"><span><i class="lg dp"></i>depot</span><span><i class="lg st"></i>delivery node (parcel count)</span><span><i class="lg dm"></i>no parcel</span></div></div>
+  </div>
+
+  <h3 class="sec">Algorithm selection &amp; suitability</h3>
+  <div class="tablewrap card"><table class="tbl wide" id="p1-algos"></table></div>
+</section>
+
+<!-- ================= PHASE 2 ================= -->
+<section class="phase" id="ph2">
+  <div class="ph-head"><span class="kick">PHASE 02 · 20 MARKS</span><h2>Package Prioritization &amp; Box Filling</h2>
+    <p>First sort parcels by urgency with <b>merge sort</b> (stable, always O(n log n)). Then run <b>0/1 knapsack dynamic programming</b> to choose the most valuable set that fits the van.</p></div>
+
+  <div class="card">
+    <h3 class="sec in"><span class="badge">2A</span> Merge sort <small>key = (deadline ↑, priority ↓)</small></h3>
+    <div id="sort-ctl"></div>
+    <div id="sort-viz" class="cards-row"></div>
+    <div id="sort-note" class="note"></div>
+    <div id="sort-result" class="reveal"><div class="tablewrap"><table id="sort-table" class="tbl"></table></div></div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec in"><span class="badge">2B</span> 0/1 Knapsack DP <small>dp[i][c] = max( dp[i−1][c], dp[i−1][c−wᵢ] + vᵢ )</small></h3>
+    <div id="knap-ctl"></div>
+    <div id="knap-note" class="note"></div>
+    <div class="dpwrap"><table id="knap-table" class="dp"></table></div>
+    <div id="knap-summary" class="reveal"></div>
+  </div>
+</section>
+
+<!-- ================= PHASE 3 ================= -->
+<section class="phase" id="ph3">
+  <div class="ph-head"><span class="kick">PHASE 03 · 20 MARKS</span><h2>Route Maker &amp; Graph Processing</h2>
+    <p><b>Dijkstra</b> finds the true shortest road distance between stops. <b>Nearest-neighbour</b> then stitches those distances into one tour that starts and ends at the depot, an approximation to the travelling salesman problem.</p></div>
+
+  <div class="tabs" id="p3-tabs">
+    <button data-t="dij" class="on"><b>3A</b> Dijkstra from depot</button>
+    <button data-t="nn"><b>3B</b> Nearest-neighbour TSP</button>
+    <button data-t="route"><b>3C</b> Final route</button>
+  </div>
+  <div id="p3-ctl"></div>
+  <div class="two g3">
+    <div class="card"><svg id="p3-graph" class="gsvg big"></svg>
+      <div class="legend" id="p3-legend"></div></div>
+    <div class="card side"><div id="p3-note" class="note"></div><div id="p3-info"></div></div>
+  </div>
+</section>
+
+<!-- ================= PHASE 4 ================= -->
+<section class="phase" id="ph4">
+  <div class="ph-head"><span class="kick">PHASE 04 · 20 MARKS</span><h2>Performance Testing &amp; Optimization</h2>
+    <p>Each component is timed on 10 to 800 parcels (median of repeated runs). Log-log charts show growth rates, and baselines such as bubble sort and naive Dijkstra show why the chosen algorithms win.</p></div>
+
+  <div class="bar-actions"><button class="btn" id="b-run">↻ RE-RUN BENCHMARK</button><span id="b-status" class="muted"></span></div>
+  <div id="b-charts" class="charts"></div>
+  <div class="card"><h3 class="sec in">Runtime table <small>milliseconds, median</small></h3><div class="tablewrap"><table id="b-table" class="tbl"></table></div></div>
+
+  <div class="two">
+    <div class="card"><h3 class="sec in">Bottleneck &amp; optimization notes</h3><div id="b-notes" class="notes"></div></div>
+    <div class="card"><h3 class="sec in">This run · time per step <small>ms</small></h3><div id="b-run-bars"></div></div>
+  </div>
+
+  <div class="card"><h3 class="sec in">Correctness evidence <small>executed live on the server</small></h3><div id="b-verify" class="verify"></div></div>
+</section>
+
+<!-- ================= PHASE 5 ================= -->
+<section class="phase" id="ph5">
+  <div class="ph-head"><span class="kick">PHASE 05 · 20 MARKS</span><h2>Final Report &amp; Demonstration</h2>
+    <p>Everything from the previous phases in one place: the chosen parcels, the delivery route, and the evidence you submit.</p></div>
+
+  <div id="p5-stats" class="stats"></div>
+  <div class="two">
+    <div class="card"><h3 class="sec in">Delivery route</h3>
+      <div class="seg" id="p5-seg"></div>
+      <svg id="p5-graph" class="gsvg"></svg>
+      <div id="p5-chips" class="chips"></div></div>
+    <div class="card">
+      <h3 class="sec in">Result explanation</h3><div id="p5-explain" class="notes"></div>
+      <h3 class="sec in" style="margin-top:20px">Submission checklist</h3><ul class="check" id="p5-check"></ul>
+      <div class="bar-actions"><button class="btn primary" id="dl-md">⬇ DOWNLOAD REPORT (.md)</button><button class="btn" id="dl-json">⬇ RESULTS (.json)</button></div>
+    </div>
+  </div>
+  <div class="card"><h3 class="sec in">Execution steps</h3><pre class="code" id="p5-steps"></pre></div>
+</section>
+
+<div class="pager"><button class="btn" id="pg-prev">◀ PREVIOUS PHASE</button><button class="btn primary" id="pg-next">NEXT PHASE ▶</button></div>
+</main>
+
+<footer>CourierIQ · pure Python 3 backend (merge sort · knapsack DP · Dijkstra · nearest-neighbour TSP) · no external libraries</footer>
+<script src="/app.js"></script>
+</body>
+</html>
