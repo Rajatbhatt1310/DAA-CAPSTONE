@@ -1,5 +1,5 @@
 'use strict';
-/* CourierIQ front-end: every algorithm result comes from the Python API; this file only replays it. */
+/* RouteForge front-end: every algorithm result comes from the Python API; this file only replays it. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const byId = a => Object.fromEntries(a.map(x => [x.id, x]));
@@ -423,7 +423,7 @@ function download(name, text, type) {
 }
 function buildReport() {
   const K = D.knapsack, R = D.tsp.routes, T = D.timings_ms;
-  let m = `# CourierIQ – Run Report\n\n**Rajat Bhatt** · Roll No 2501010143 · B.Tech CSE, Sec C · Design & Analysis of Algorithms · Instructor: Dr Shweta Agarwal · Coordinator: Dr Shweta Agarwal\n\nDataset: **${D.dataset}** · parcels: ${D.parcels.length} · van capacity: ${D.capacity} kg\n\n## Phase 2 – Priority order (merge sort)\n\n| rank | id | dest | deadline | priority | kg | value |\n|---|---|---|---|---|---|---|\n`;
+  let m = `# RouteForge – Run Report\n\n**Rajat Bhatt** · Roll No 2501010143 · B.Tech CSE, Sec C · Design & Analysis of Algorithms · Instructor: Dr Shweta Agarwal · Coordinator: Dr Shweta Agarwal\n\nDataset: **${D.dataset}** · parcels: ${D.parcels.length} · van capacity: ${D.capacity} kg\n\n## Phase 2 – Priority order (merge sort)\n\n| rank | id | dest | deadline | priority | kg | value |\n|---|---|---|---|---|---|---|\n`;
   D.sort.order.forEach((id, k) => { const p = PARCEL[id]; m += `| ${k + 1} | ${id} | ${p.dest} | ${p.deadline}h | ${p.priority} | ${p.weight} | ${p.value} |\n`; });
   m += `\nComparisons: ${D.sort.comparisons}\n\n## Phase 2 – Knapsack\n\nSelected: ${K.selected.join(', ')}\n\nValue: ₹${K.best_value} · weight ${K.weight_used}/${D.capacity} kg · skipped: ${K.skipped.join(', ') || 'none'}\n\n## Phase 3 – Route\n\n`;
   for (const [k, n] of [['nn', 'Nearest-neighbour'], ['two_opt', '2-opt'], ['optimal', 'Brute-force optimal']]) if (R[k]) m += `- **${n}**: ${R[k].route.join(' → ')} = **${f1(R[k].total)} km**\n`;
@@ -461,7 +461,7 @@ async function run() {
   } catch (e) { alert('Could not run the pipeline: ' + e); btn.disabled = false; btn.textContent = '▶ RUN PIPELINE'; document.body.classList.remove('loading'); return; }
   stopAll(); STOPPERS.length = 0;
   NODE = byId(D.city.nodes); PARCEL = byId(D.parcels);
-  $('#term-cmd').textContent = `courier plan --dataset ${ds}${ds === 'random' ? ` --n ${n} --seed ${seed}` : ''} --capacity ${D.capacity}kg`;
+  $('#term-cmd').textContent = `routeforge plan --dataset ${ds}${ds === 'random' ? ` --n ${n} --seed ${seed}` : ''} --capacity ${D.capacity}kg`;
   renderP1(); renderP2(); setP3Tab('dij'); renderP5();
   if (BENCH) renderBench();
   btn.disabled = false; btn.textContent = '▶ RUN PIPELINE'; document.body.classList.remove('loading');
@@ -475,8 +475,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#pg-prev').onclick = () => go(current - 1);
   $('#pg-next').onclick = () => go(current + 1);
   $('#b-run').onclick = () => loadBench(true);
-  $('#dl-md').onclick = () => download('courier_report.md', buildReport(), 'text/markdown');
-  $('#dl-json').onclick = () => download('courier_results.json', JSON.stringify(D, null, 2), 'application/json');
+  $('#dl-md').onclick = () => download('routeforge_report.md', buildReport(), 'text/markdown');
+  $('#dl-json').onclick = () => download('routeforge_results.json', JSON.stringify(D, null, 2), 'application/json');
   $$('.phase')[0].classList.add('on');
   go(1);
   run();
